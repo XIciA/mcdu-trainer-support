@@ -1,5 +1,26 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCDU Trainer · 导航资料格式</title><link rel="stylesheet" href="style.css"><body><header><a href="./">MCDU Trainer</a><nav><a href="privacy.html">隐私政策</a></nav></header><main><p class="eyebrow">LOCAL NAVIGATION IMPORT</p><h1>按机型导入自备资料。</h1><p class="lead">下列格式适用于 A320 导航资料。在 iPhone 或 iPad 选择 A320 后，从右上菜单“CONTROL PANEL → 导入导航资料”中选择 JSON 文件。请仅导入你有权使用的资料；导入在本机进行。</p>
-<section><h2>A320 格式与约束</h2><p>文件最大 25 MB。导入成功后替换当前扩展资料（跑道、导航台、程序及航路），因此文件应包含你希望保留的完整集合。带命名航路的导入资料全层优先于内置历史训练航路，不把两种来源的航路图混合。机场仍使用内置的 37 个中国机场。导入失败时原资料保持不变。</p><p>顶层包含 <code>runways</code>、<code>fixes</code>、<code>procedures</code>、<code>airways</code> 四个数组。坐标为十进制度；南纬、西经用负数。导航台频率统一使用 kHz。程序 kind 为 SID、STAR 或 APPROACH；runway 可以为空（全部跑道）或匹配文件内的跑道。标识使用大写。</p><p>程序可用 fixes 航点序列或 legs 航段定义；可附加过渡、VIA 和受支持的限制。社区训练路线不具备完整 ARINC 424 信息，缺失的限制不会自动补全。不要把完整专业数据库不加转换直接导入。</p><pre>{
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCDU Trainer · 导航资料说明（2.2）</title><link rel="stylesheet" href="style.css"><body>
+<header><a href="./">MCDU Trainer</a><nav><a href="./">使用说明</a><a href="sources.html">来源与许可</a><a href="privacy.html">隐私政策</a></nav></header>
+<main>
+<p class="eyebrow">NAVIGATION DATA / 2.2</p>
+<h1>开箱即用的本地 A320 导航资料。</h1>
+<p class="lead">MCDU Trainer 2.2 使用内置中国机场、跑道、导航台、社区程序快照与历史命名航路层，安装后即可在设备本地离线使用；2.2 版界面不另设外部导入按钮，同时完整兼容并保护设备上此前已导入的合规范文件。</p>
+
+<section>
+<h2>既有本地扩展资料的兼容与安全保护</h2>
+<p>如果您的设备从早期 2.0 / 2.1 版本升级而来、且应用容器内已存在先前导入并通过校验的 A320 <code>navigation.json</code> 或自建跑道文件 <code>pilot-runways.json</code>，2.2 版启动时会继续在本机读取与校验这些资料，保持您既有练习存档的跑道与程序引用有效。</p>
+<p>若既有文件在读取或校验时出现损坏或格式不兼容，2.2 版会停止静默覆盖或降级，并展示明确恢复提示，允许您先将原文件在本机备份后再恢复内置资料。</p>
+</section>
+
+<section>
+<h2>内置历史航路与磁差说明</h2>
+<p>内置 FlightGear／Robin Peel 2013.10 历史命名航路训练层采用 GPL-2.0-or-later，与社区机场程序保持不同来源和日期；它不是当前有效 AIRAC，矩形区域筛选也不代表中国全境覆盖。详见<a href="sources.html">来源与许可</a>。</p>
+<p>跑道真航向 <code>headingTrue</code>、经纬度与磁航向是不同物理量。WMM2025 磁差按日期与位置求值，不能将公布磁向直接等同真航向。</p>
+</section>
+
+<section class="legacy-note">
+<h2>2.0 / 2.1 历史版本导入格式参考（供旧文件核对）</h2>
+<p><strong>版本标记：</strong>下述自备导入入口与 737 相关格式仅存在于 <strong>2.0 / 2.1 历史版本</strong>，2.2 版界面已精简移除导入入口与 737 模式；此格式表保留用于核对旧容器内已有文件结构：</p>
+<pre>{
   "runways": [],
   "fixes": [
     {"ident":"USR01","name":"自定义练习点","kind":"USER",
@@ -7,5 +28,15 @@
   ],
   "procedures": [],
   "airways": []
-}</pre><p>上述仅演示自定义点格式；空的 runways、fixes 或 procedures 会替换原相应资料。当前 airways 为空时使用独立历史训练层，非空时则由导入航路整体替代。示例不是实际航路、SID 或进近数据。</p></section>
-<section><h2>记录字段</h2><table><tr><th>对象</th><th>字段</th></tr><tr><td>runway</td><td>airport、ident、latitude、longitude；headingTrue（可选真航向）、lengthMeters（可选长度）</td></tr><tr><td>fix</td><td>ident、name、kind、latitude、longitude；frequencyKHz（可选）；radio 可附有出处的标高、DME 与 ILS 设施元数据，单有频率不代表接收有效</td></tr><tr><td>procedure</td><td>airport、kind、runway、name、fixes（有序 fix 数组）</td></tr><tr><td>airway</td><td>name、fixes（至少两个有序 fix）</td></tr></table><p>当前不支持添加新的机场目录。建议保留原文件作为备份；“CONTROL PANEL → 恢复内置导航资料”可返回原资料，当前练习保持不变，旧资料会在本机保留备份。</p></section><section><h2>内置历史航路与来源</h2><p>2.0 另有独立的 FlightGear／Robin Peel 2013.10 历史命名航路训练层，采用 GPL-2.0-or-later，并与社区机场程序保留不同来源和日期。它不是当前有效 AIRAC；矩形区域筛选也不代表中国全境覆盖。导入并非向原库简单追加。请保存完整原文件，恢复内置资料前确认提示。</p><p>跑道 headingTrue、飞机真实经纬度和磁航向是不同量。WMM2025 磁差按场景日期求值；不要把公布磁向直接填到 headingTrue。详见<a href="sources.html">数据来源和模型边界</a>。</p></section><section><h2>737 导航与场景文件</h2><p>737 使用该机型 CONTROL PANEL 中的“导入737导航训练JSON”，其资料与 A320 分别保存。上述 A320 裸数组示例不是737导入文件模板；不要删除机型、版本或配置标识来尝试绕过校验。使用与当前训练配置相符的资料。不兼容的配置、损坏或超出格式要求的文件应按应用提示处理，保留原件。</p><p>737 的 SCENARIOS 可保存、载入、删除、导入场景，并通过系统分享／AirDrop 导出场景文件。场景文件包含飞行状态，不是导航数据库；请使用对应入口。真正的旧 U10.8 文件不等同当前 U12 配置，不应仅改标签后导入。导入与重置只作用于对应机型，不提供自动跨设备同步。</p></section></main><footer>© 2026 云启航科（成都）科技有限公司</footer></body></html>
+}</pre>
+<table>
+<tr><th>对象</th><th>字段说明</th></tr>
+<tr><td>runway</td><td>airport、ident、latitude、longitude；headingTrue（可选真航向）、lengthMeters（可选长度）</td></tr>
+<tr><td>fix</td><td>ident、name、kind、latitude、longitude；frequencyKHz（可选）；radio 可附出处元数据</td></tr>
+<tr><td>procedure</td><td>airport、kind（SID / STAR / APPROACH）、runway、name、fixes（有序 fix 数组）</td></tr>
+<tr><td>airway</td><td>name、fixes（至少两个有序 fix）</td></tr>
+</table>
+</section>
+</main>
+<footer>© 2026 云启航科（成都）科技有限公司 · <a href="./">返回首页</a></footer>
+</body></html>
